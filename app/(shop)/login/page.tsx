@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const router = useRouter();
 
   const handleLogin = () => {
-    
     document.cookie = "isLoggedIn=true; path=/; max-age=3600; SameSite=Lax";
 
     router.push("/admin");
@@ -20,6 +20,7 @@ export default function LoginPage() {
       <div className="card p-4 mx-auto" style={{ maxWidth: "400px" }}>
         <h2 className="text-center mb-4">Login</h2>
 
+        {/* Email */}
         <input
           type="email"
           className="form-control mb-3"
@@ -28,10 +29,19 @@ export default function LoginPage() {
           onChange={(e) => setEmail(e.target.value)}
         />
 
+        {/* Password */}
+        <input
+          type="password"
+          className="form-control mb-3"
+          placeholder="Enter password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
         <button
           className="btn btn-primary w-100"
           onClick={handleLogin}
-          disabled={!email.trim()}
+          disabled={!email.trim() || !password.trim()}
         >
           Login
         </button>
