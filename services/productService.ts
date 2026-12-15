@@ -12,7 +12,14 @@ export async function getProducts(): Promise<Product[]> {
     },
   });
 
- if (!response.ok) {
+if (!response.ok) {
+  const errorBody = await response.text();
+
+  console.error("Products API Error:", {
+    status: response.status,
+    body: errorBody,
+  });
+
   throw new Error(
     `Failed to fetch products. Status: ${response.status}`
   );
@@ -40,7 +47,14 @@ export async function getCategories(): Promise<string[]> {
     }
   );
 
- if (!response.ok) {
+if (!response.ok) {
+  const errorBody = await response.text();
+
+  console.error("Categories API Error:", {
+    status: response.status,
+    body: errorBody,
+  });
+
   throw new Error(
     `Failed to fetch categories. Status: ${response.status}`
   );
