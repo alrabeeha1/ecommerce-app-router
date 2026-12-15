@@ -1,45 +1,73 @@
 
 import { Product } from "../types/product";
 
-const API_URL = "https://fakestoreapi.com";
+const API_URL = "https://dummyjson.com";
 
+// DummyJSON product response structure
+interface DummyProduct {
+  id: number;
+  title: string;
+  price: number;
+  description: string;
+  category: string;
+  thumbnail: string;
+  images?: string[];
+  rating: number;
+  reviews?: unknown[];
+}
 
+interface DummyProductsResponse {
+  products: DummyProduct[];
+  total: number;
+  skip: number;
+  limit: number;
+}
+
+// Convert DummyJSON product into our existing Product type
+function mapProduct(item: DummyProduct): Product {
+  return {
+    id: item.id,
+    title: item.title,
+    price: item.price,
+    description: item.description,
+    category: item.category,
+    image: item.thumbnail || item.images?.[0] || "",
+    rating: {
+      rate: item.rating,
+      count: item.reviews?.length ?? 0,
+    },
+  };
+}
+
+// Fetch all products
 export async function getProducts(): Promise<Product[]> {
-    // await new Promise((resolve) => setTimeout(resolve, 2000));
   const response = await fetch(`${API_URL}/products`, {
     next: {
       revalidate: 60,
     },
   });
 
-if (!response.ok) {
-  const errorBody = await response.text();
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch products. Status: ${response.status}`
+    );
+  }
 
-  console.error("Products API Error:", {
-    status: response.status,
-    body: errorBody,
-  });
+  const data: DummyProductsResponse = await response.json();
 
-  throw new Error(
-    `Failed to fetch products. Status: ${response.status}`
-  );
+  return data.products.map(mapProduct);
 }
 
-  return response.json();
-}
-
-
+// Fetch featured products
 export async function getFeaturedProducts(): Promise<Product[]> {
-    // await new Promise((resolve) => setTimeout(resolve, 3000));
   const products = await getProducts();
   return products.slice(0, 4);
 }
 
-// Fetch all product categories
-
+// Fetch all categories
 export async function getCategories(): Promise<string[]> {
   const response = await fetch(
-    `${API_URL}/products/categories`,
+    `${API_URL}/products/category-list`,
     {
       next: {
         revalidate: 60,
@@ -47,23 +75,16 @@ export async function getCategories(): Promise<string[]> {
     }
   );
 
-if (!response.ok) {
-  const errorBody = await response.text();
-
-  console.error("Categories API Error:", {
-    status: response.status,
-    body: errorBody,
-  });
-
-  throw new Error(
-    `Failed to fetch categories. Status: ${response.status}`
-  );
-}
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch categories. Status: ${response.status}`
+    );
+  }
 
   return response.json();
 }
 
-
+// Fetch a single product
 export async function getProductById(
   id: number
 ): Promise<Product | null> {
@@ -87,20 +108,18 @@ export async function getProductById(
 
   const responseText = await response.text();
 
-  // Handle empty API response
   if (!responseText.trim()) {
     return null;
   }
 
   try {
-    const product: Product = JSON.parse(responseText);
+    const item: DummyProduct = JSON.parse(responseText);
 
-    // Handle invalid or missing product data
-    if (!product || !product.id) {
+    if (!item || !item.id) {
       return null;
     }
 
-    return product;
+    return mapProduct(item);
   } catch {
     throw new Error("Product API returned invalid JSON.");
   }
