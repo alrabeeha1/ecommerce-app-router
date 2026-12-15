@@ -12,16 +12,18 @@ export async function getProducts(): Promise<Product[]> {
     },
   });
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch products");
-  }
+ if (!response.ok) {
+  throw new Error(
+    `Failed to fetch products. Status: ${response.status}`
+  );
+}
 
   return response.json();
 }
 
 
 export async function getFeaturedProducts(): Promise<Product[]> {
-    await new Promise((resolve) => setTimeout(resolve, 3000));
+    // await new Promise((resolve) => setTimeout(resolve, 3000));
   const products = await getProducts();
   return products.slice(0, 4);
 }
@@ -38,9 +40,11 @@ export async function getCategories(): Promise<string[]> {
     }
   );
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch categories");
-  }
+ if (!response.ok) {
+  throw new Error(
+    `Failed to fetch categories. Status: ${response.status}`
+  );
+}
 
   return response.json();
 }
