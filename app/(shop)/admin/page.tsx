@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Admin Dashboard",
+  description: "Manage your MyShop admin dashboard.",
+};
+
 export default function AdminPage() {
   return (
     <div className="container my-5">

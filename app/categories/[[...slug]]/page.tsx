@@ -1,7 +1,29 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+
 import { getCategories, getProducts } from "../../../services/productService";
 import ProductCard from "../../../components/ProductCard";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug?: string[] }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+
+  if (!slug || slug.length === 0) {
+    return {
+      title: "Categories",
+    };
+  }
+
+  const category = decodeURIComponent(slug[0]);
+
+  return {
+    title: `${category} Products`,
+  };
+}
 
 export default async function CategoryPage({
   params,
@@ -13,7 +35,6 @@ export default async function CategoryPage({
   const categories = await getCategories();
   const products = await getProducts();
 
-  
   if (!slug || slug.length === 0) {
     return (
       <section className="container my-5">
@@ -36,7 +57,6 @@ export default async function CategoryPage({
     );
   }
 
-  
   if (slug.length !== 1) {
     notFound();
   }
